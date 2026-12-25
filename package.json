@@ -1,0 +1,70 @@
+{
+  "name": "tersy",
+  "displayName": "Tersy",
+  "description": "Run and debug Tersy with automatic compiler setup, IntelliSense, snippets and syntax highlighting.",
+  "version": "0.2.0",
+  "publisher": "Tersy",
+  "author": "Alexandru <alexandru@tersy.org>",
+  "license": "Apache-2.0",
+  "homepage": "https://tersy.org/docs/",
+  "repository": { "type": "git", "url": "https://github.com/tersy-org/vscode-extension.git" },
+  "bugs": { "url": "https://github.com/tersy-org/vscode-extension/issues" },
+  "icon": "assets/icon.png",
+  "galleryBanner": { "color": "#121212", "theme": "dark" },
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Programming Languages", "Debuggers", "Snippets"],
+  "keywords": ["tersy", "ty", "intellisense", "debugger", "syntax highlighting", "native"],
+  "extensionKind": ["workspace"],
+  "main": "./src/extension.js",
+  "activationEvents": ["onLanguage:tersy", "onDebugResolve:tersy", "onDebugInitialConfigurations"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": "limited", "description": "Running the compiler requires a trusted workspace.", "restrictedConfigurations": ["tersy.compilerPath"] },
+    "virtualWorkspaces": false
+  },
+  "scripts": { "test": "node --test test/*.test.js", "package": "python3 package.py" },
+  "contributes": {
+    "languages": [{
+      "id": "tersy", "aliases": ["Tersy", "tersy"], "extensions": [".ty"],
+      "configuration": "./language-configuration.json",
+      "icon": { "light": "./assets/light.svg", "dark": "./assets/dark.svg" }
+    }],
+    "grammars": [{ "language": "tersy", "scopeName": "source.tersy", "path": "./syntaxes/tersy.tmLanguage.json" }],
+    "snippets": [{ "language": "tersy", "path": "./snippets/tersy.json" }],
+    "commands": [
+      { "command": "tersy.run", "title": "Run File", "category": "Tersy", "icon": "$(play)", "enablement": "isWorkspaceTrusted && editorLangId == tersy" },
+      { "command": "tersy.check", "title": "Check File", "category": "Tersy", "icon": "$(check)", "enablement": "isWorkspaceTrusted && editorLangId == tersy" },
+      { "command": "tersy.debug", "title": "Debug File", "category": "Tersy", "icon": "$(debug-alt)", "enablement": "isWorkspaceTrusted && editorLangId == tersy" },
+      { "command": "tersy.updateCompiler", "title": "Update Compiler", "category": "Tersy", "enablement": "isWorkspaceTrusted" },
+      { "command": "tersy.docs", "title": "Open Documentation", "category": "Tersy" }
+    ],
+    "menus": {
+      "editor/title": [
+        { "command": "tersy.run", "when": "resourceLangId == tersy && isWorkspaceTrusted", "group": "navigation@1" },
+        { "command": "tersy.debug", "when": "resourceLangId == tersy && isWorkspaceTrusted", "group": "navigation@2" },
+        { "command": "tersy.check", "when": "resourceLangId == tersy && isWorkspaceTrusted", "group": "tersy" }
+      ]
+    },
+    "configuration": {
+      "title": "Tersy",
+      "properties": {
+        "tersy.compilerPath": { "type": "string", "default": "", "scope": "resource", "description": "Leave empty to download the latest successful Tersy main build. Set a local path or command to bypass downloads." },
+        "tersy.checkOnSave": { "type": "boolean", "default": true, "scope": "resource", "description": "Check saved Tersy files in trusted workspaces." },
+        "tersy.args": { "type": "array", "items": { "type": "string" }, "default": [], "scope": "resource", "description": "Arguments for the active program. Each element is one argument." }
+      }
+    },
+    "configurationDefaults": { "[tersy]": { "editor.tabSize": 4, "editor.insertSpaces": true, "editor.quickSuggestions": { "other": true, "comments": false, "strings": false } } },
+    "breakpoints": [{ "language": "tersy" }],
+    "debuggers": [{
+      "type": "tersy", "label": "Tersy", "languages": ["tersy"],
+      "configurationAttributes": {
+        "launch": { "required": ["program"], "properties": {
+          "program": { "type": "string", "description": "Tersy entry file.", "default": "${file}" },
+          "args": { "type": "array", "items": { "type": "string" }, "description": "Arguments passed to the program." },
+          "cwd": { "type": "string", "description": "Working directory for the program." },
+          "stopOnEntry": { "type": "boolean", "default": false, "description": "Pause before the first statement." }
+        } }
+      },
+      "initialConfigurations": [{ "type": "tersy", "request": "launch", "name": "Tersy: Current File", "program": "${file}", "stopOnEntry": false }]
+    }]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "Entry point": {"prefix":"main","body":["fn main()","    $0","end"]},
+  "Function": {"prefix":"fn","body":["fn ${1:name}(${2:n:int}) -> ${3:int}","    return ${0:n}","end"]},
+  "Record": {"prefix":"type","body":["type ${1:Item}","    ${2:name}:${3:str}","end"]},
+  "Condition": {"prefix":"if","body":["if ${1:condition}","    $0","end"]},
+  "Branch": {"prefix":"ife","body":["if ${1:condition}","    $2","else","    $0","end"]},
+  "Loop": {"prefix":"for","body":["for ${1:item} in ${2:items}","    $0","end"]},
+  "While loop": {"prefix":"while","body":["while ${1:condition}","    $0","end"]},
+  "Parallel block": {"prefix":"parallel","body":["parallel","    fixed ${1:left} = ${2:taskA()}","    fixed ${3:right} = ${4:taskB()}","end","$0"]},
+  "Handle a failure": {"prefix":"handle","body":["fixed ${1:value} = ${2:parse_int(text)} else ${3:err}","    print($3)","    return","end","$0"]},
+  "Print": {"prefix":"print","body":"print(${0:value})"}
+}

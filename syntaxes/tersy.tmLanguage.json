@@ -1,0 +1,32 @@
+{
+  "name": "Tersy",
+  "scopeName": "source.tersy",
+  "patterns": [{"include":"#code"}],
+  "repository": {
+    "code": {
+      "patterns": [
+        {"name":"comment.line.number-sign.tersy","match":"#.*$"},
+        {"name":"string.quoted.double.tersy","begin":"\"","end":"\"|$","patterns":[
+          {"name":"constant.character.escape.tersy","match":"\\\\."},
+          {"name":"meta.interpolation.tersy","begin":"\\{","end":"\\}|$",
+           "beginCaptures":{"0":{"name":"punctuation.section.embedded.tersy"}},
+           "endCaptures":{"0":{"name":"punctuation.section.embedded.tersy"}},
+           "patterns":[{"include":"#code"}]}
+        ]},
+        {"name":"keyword.control.tersy","match":"\\b(?:use|as|type|pub|fn|end|def|fixed|if|else|for|in|parallel|break|continue|and|or|not|while|return|is|try|fail|unsafe|take)\\b\\??"},
+        {"name":"constant.language.tersy","match":"\\b(?:empty|true|false)\\b"},
+        {"name":"storage.type.tersy","match":"\\b(?:int|str|bool|List|Map)\\b"},
+        {"name":"constant.numeric.integer.tersy","match":"\\b[0-9]+\\b"},
+        {"name":"entity.name.function.tersy","match":"\\b[A-Za-z_]\\w*(?=\\s*(?:\\[[a-zA-Z0-9_,?\\[\\] ]+\\])?\\s*\\()"},
+        {"name":"entity.name.namespace.tersy","match":"\\b(?:math|strings|files|os)\\b|(?<=\\buse\\s)\\w+|(?<=\\bas\\s)\\w+"},
+        {"name":"variable.other.property.tersy","match":"(?<=\\.)[A-Za-z_]\\w*"},
+        {"name":"variable.parameter.tersy","match":"\\b[A-Za-z_]\\w*(?=\\s*:)"},
+        {"name":"constant.other.tersy","match":"\\b[A-Z][A-Z_0-9]+\\b"},
+        {"name":"entity.name.type.tersy","match":"\\b[A-Z]\\w*|(?<=:\\s)[A-Za-z_]\\w*|(?<=->\\s)[A-Za-z_]\\w*"},
+        {"name":"keyword.operator.tersy","match":"->|==|!=|<=|>=|[=<>+*/%?\\-]"},
+        {"name":"punctuation.tersy","match":"[()\\[\\],.:]"},
+        {"name":"variable.other.tersy","match":"\\b[A-Za-z_]\\w*"}
+      ]
+    }
+  }
+}

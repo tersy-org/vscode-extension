@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 Alexandru <alexandru@tersy.org>
+name: Test and package Tersy for VS Code
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: false
+      prerelease:
+        type: boolean
+        default: false
+    outputs:
+      version:
+        value: ${{ jobs.build.outputs.version }}
+
+permissions:
+  contents: read
+
+env:
+  VSCE: '@vscode/vsce@4.1.1'
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: extension
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '26.x'
+          package-manager-cache: false
+      - name: Validate publisher and choose package version
+        id: version
+        working-directory: extension
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: |
+          node -e "if (!process.release.lts || !process.version.startsWith('v26.')) process.exit(1)"
+          node .github/version.js
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: tersy-org/tersy
+          ref: main
+          path: compiler
+          persist-credentials: false
+      - name: Bootstrap the test compiler
+        working-directory: compiler
+        run: ./setup.sh
+      - name: Test compiler integration, highlighting and debugging
+        working-directory: extension
+        env:
+          TERSY: ${{ github.workspace }}/compiler/tersy
+          TERSY_NATIVE: ${{ github.workspace }}/compiler/bootstrap/linux-amd64
+        run: npm test
+      - name: Package the extension and verify its identity
+        working-directory: extension
+        env:
+          PREVIEW: ${{ inputs.prerelease }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir -p ../dist
+          name="tersy-$VERSION.vsix"
+          flags=()
+          if [[ "$PREVIEW" == true ]]; then flags+=(--pre-release); fi
+          npx --yes "$VSCE" package "${flags[@]}" --no-dependencies --githubBranch main --out "../dist/$name"
+          python3 .github/verify.py "../dist/$name"
+          cd ../dist
+          sha256sum "$name" > SHA256SUMS
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: tersy-vsix-${{ steps.version.outputs.version }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
